@@ -4,7 +4,7 @@ from src.states.blogstate import Blog
 
 class BlogNode:
     """
-    A class to represent he blog node
+    A class to represent the blog node
     """
 
     def __init__(self,llm):
@@ -23,10 +23,8 @@ class BlogNode:
 
                    """
             
-            sytem_message=prompt.format(topic=state["topic"])
-            print(sytem_message)
-            response=self.llm.invoke(sytem_message)
-            print(response)
+            system_message=prompt.format(topic=state["topic"])
+            response=self.llm.invoke(system_message)
             return {"blog":{"title":response.content}}
         
     def content_generation(self,state:BlogState):
@@ -46,18 +44,20 @@ class BlogNode:
         - Maintain the original tone, style, and formatting.
         - Adapt cultural references and idioms to be appropriate for {current_language}.
 
+        ORIGINAL TITLE:
+        {blog_title}
+
         ORIGINAL CONTENT:
         {blog_content}
 
         """
-        print(state["current_language"])
         blog_content=state["blog"]["content"]
         messages=[
-            HumanMessage(translation_prompt.format(current_language=state["current_language"], blog_content=blog_content))
+            HumanMessage(translation_prompt.format(current_language=state["current_language"], blog_title=state["blog"]["title"], blog_content=blog_content))
 
         ]
-        transaltion_content = self.llm.with_structured_output(Blog).invoke(messages)
-        return {"blog": {"content": transaltion_content}}
+        translated_blog = self.llm.with_structured_output(Blog).invoke(messages)
+        return {"blog": translated_blog.model_dump()}
 
     def route(self, state: BlogState):
         return {"current_language": state['current_language'] }

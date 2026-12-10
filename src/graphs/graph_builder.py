@@ -10,10 +10,9 @@ class GraphBuilder:
 
     def build_topic_graph(self):
         """
-        Build a graph to generate blogss based on topic
+        Build a graph to generate blogs based on topic
         """
         self.blog_node_obj=BlogNode(self.llm)
-        print(self.llm)
         ## Nodes
         self.graph.add_node("title_creation", self.blog_node_obj.title_creation)
         self.graph.add_node("content_generation",self.blog_node_obj.content_generation)
@@ -30,7 +29,6 @@ class GraphBuilder:
         Build a graph for blog generation with inputs topic and language
         """
         self.blog_node_obj=BlogNode(self.llm)
-        print(self.llm)
         ## Nodes
         self.graph.add_node("title_creation", self.blog_node_obj.title_creation)
         self.graph.add_node("content_generation",self.blog_node_obj.content_generation)
@@ -61,7 +59,6 @@ class GraphBuilder:
         if usecase=="topic":
             self.build_topic_graph()
         if usecase=="language":
-            print("Language block")
             self.build_language_graph()
 
         return self.graph.compile()

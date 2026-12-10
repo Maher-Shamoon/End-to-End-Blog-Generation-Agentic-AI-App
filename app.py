@@ -1,5 +1,5 @@
 import uvicorn
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 from src.graphs.graph_builder import GraphBuilder
 from src.llms.groqllm import GroqLLM
 
@@ -9,9 +9,11 @@ load_dotenv()
 
 app=FastAPI()
 
-print(os.getenv("LANGCHAIN_API_KEY"))
+# LangSmith tracing is optional
+if os.getenv("LANGCHAIN_API_KEY"):
+    os.environ["LANGSMITH_API_KEY"]=os.environ["LANGCHAIN_API_KEY"]
 
-os.environ["LANGSMITH_API_KEY"]=os.getenv("LANGCHAIN_API_KEY")
+SUPPORTED_LANGUAGES={"hindi","french"}
 
 ## API's
 
@@ -20,8 +22,12 @@ async def create_blogs(request:Request):
     
     data=await request.json()
     topic= data.get("topic","")
-    language = data.get("language", '')
-    print(language)
+    language = data.get("language", "").lower()
+
+    if not topic:
+        raise HTTPException(status_code=422,detail="'topic' is required")
+    if language and language not in SUPPORTED_LANGUAGES:
+        raise HTTPException(status_code=422,detail=f"'language' must be one of {sorted(SUPPORTED_LANGUAGES)}")
 
     ## get the llm object
 
@@ -30,11 +36,11 @@ async def create_blogs(request:Request):
 
     ## get the graph
     graph_builder=GraphBuilder(llm)
-    if topic and language:
+    if language:
         graph=graph_builder.setup_graph(usecase="language")
-        state=graph.invoke({"topic":topic,"current_language":language.lower()})
+        state=graph.invoke({"topic":topic,"current_language":language})
 
-    elif topic:
+    else:
         graph=graph_builder.setup_graph(usecase="topic")
         state=graph.invoke({"topic":topic})
     
